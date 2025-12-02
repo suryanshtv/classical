@@ -1,7 +1,7 @@
-const chalk = require("chalk");
-const moment = require("moment");
+import chalk from "chalk";
+import moment from "moment";
 
-module.exports = class Logger {
+export default class Logger {
     static log (content, type = "log") {
         const date = `${moment().format("DD-MM-YYYY hh:mm:ss")}`;
         switch (type) {

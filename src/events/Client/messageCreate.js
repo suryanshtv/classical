@@ -1,17 +1,17 @@
-const { MessageEmbed, Permissions } = require("discord.js");
-const pre= require("../../schema/prefix.js");
+import { EmbedBuilder, PermissionFlagsBits } from "discord.js";
+import pre from "../../schema/prefix.js";
 
-module.exports = async (client, message) => {
+export default async (client, message) => {
    
    if (!message.guild) return;
     let prefix = client.prefix;
     const channel = message?.channel;
-    const ress =  await pre.findOne({guildid: message.guild.id})
-   if(ress && ress.prefix)prefix = ress.prefix;
+    const ress = await pre.findOne({guildid: message.guild.id})
+   if(ress && ress.prefix) prefix = ress.prefix;
 
     const mention = new RegExp(`^<@!?${client.user.id}>( |)$`);
     if (message.content.match(mention)) {
-      const embed = new MessageEmbed()
+      const embed = new EmbedBuilder()
         .setColor(client.embedColor)
         //.setDescription(`Please do not use this bot for now, we are upgrading some stuffs.`)
         .setDescription(`**› Namaste, Konichiwa, Hello, Hola <3** **\n> My prefix is \`${prefix}\`**`);
@@ -31,14 +31,14 @@ module.exports = async (client, message) => {
         client.commands.find((cmd) => cmd.aliases && cmd.aliases.includes(commandName));
 
     if (!command) return;
-    if(!message.guild.me.permissions.has(Permissions.FLAGS.SEND_MESSAGES)) return await message.author.dmChannel.send({ content: `I don't have **\`SEND_MESSAGES\`** permission in <#${message.channelId}> to execute this **\`${command.name}\`** command.` }).catch(() => {});
+    if(!message.guild.members.me.permissions.has(PermissionFlagsBits.SendMessages)) return await message.author.dmChannel.send({ content: `I don't have **\`SEND_MESSAGES\`** permission in <#${message.channelId}> to execute this **\`${command.name}\`** command.` }).catch(() => {});
 
-    if(!message.guild.me.permissions.has(Permissions.FLAGS.VIEW_CHANNEL)) return;
+    if(!message.guild.members.me.permissions.has(PermissionFlagsBits.ViewChannel)) return;
 
-    if(!message.guild.me.permissions.has(Permissions.FLAGS.EMBED_LINKS)) return await message.channel.send({ content: `I don't have **\`EMBED_LINKS\`** permission to execute this **\`${command.name}\`** command.` }).catch(() => {});
+    if(!message.guild.members.me.permissions.has(PermissionFlagsBits.EmbedLinks)) return await message.channel.send({ content: `I don't have **\`EMBED_LINKS\`** permission to execute this **\`${command.name}\`** command.` }).catch(() => {});
 
-    const embed = new MessageEmbed()
-        .setColor("RED");
+    const embed = new EmbedBuilder()
+        .setColor("Red");
 
     // args: true,
     if (command.args && !args.length) {
@@ -57,7 +57,7 @@ module.exports = async (client, message) => {
         embed.setDescription(`${message.author.tag}-san, you can't use this command.`);
         return message.channel.send({embeds: [embed]});
     }
-   if (!channel.permissionsFor(message.guild.me)?.has(Permissions.FLAGS.EMBED_LINKS) && client.user.id !== userId) {
+   if (!channel.permissionsFor(message.guild.members.me)?.has(PermissionFlagsBits.EmbedLinks) && client.user.id !== message.author.id) {
         return channel.send({ content: `Error: I need \`EMBED_LINKS\` permission to work.` });
       }
     if (command.owner && message.author.id !== `${client.owner}`) {
@@ -77,7 +77,7 @@ module.exports = async (client, message) => {
         return message.channel.send({embeds: [embed]});
     }
 
-    if (command.sameVoiceChannel && message.member.voice.channel !== message.guild.me.voice.channel) {
+    if (command.sameVoiceChannel && message.member.voice.channel !== message.guild.members.me.voice.channel) {
         embed.setDescription(`${message.author.tag}-san, you must be in the same channel as ${message.client.user}!`);
         return message.channel.send({embeds: [embed]});
     }

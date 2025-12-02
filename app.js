@@ -1,7 +1,6 @@
-const musicClient = require("./src/structures/MusicClient");
+import musicClient from "./src/structures/MusicClient.js";
 const client = new musicClient();
 
 client.connect()
 
-
-module.exports = client;
+export default client;

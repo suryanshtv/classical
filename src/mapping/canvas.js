@@ -1,7 +1,6 @@
 /*
  * package loading
  */
-const { loadImage, registerFont, createCanvas } = require('canvas');
+import { loadImage, registerFont, createCanvas } from 'canvas';
 
-module.exports = {
-};
+export default {};

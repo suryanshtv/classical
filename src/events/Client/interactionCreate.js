@@ -1,20 +1,20 @@
-const { MessageEmbed, Client } = require("discord.js")
-const pre= require("../../schema/prefix.js");
+import { EmbedBuilder } from "discord.js"
+import pre from "../../schema/prefix.js";
 
-module.exports = async (client, interaction) => {
+export default async (client, interaction) => {
    
     let prefix = client.prefix;
-    const ress =  await pre.findOne({guildid: interaction.guildId});
-    if(ress && ress.prefix)prefix = ress.prefix;
+    const ress = await pre.findOne({guildid: interaction.guildId});
+    if(ress && ress.prefix) prefix = ress.prefix;
    
     let color = client.embedColor;
      
-     if(interaction.isCommand()) {
+     if(interaction.isChatInputCommand()) {
 
         const SlashCommands = client.slashCommands.get(interaction.commandName);
         if(!SlashCommands) return;
         
-        if (SlashCommands.owner && interaction.author.id !== `${client.owner}`) {
+        if (SlashCommands.owner && interaction.user.id !== `${client.owner}`) {
           await interaction.editReply({
           content: `Only <@690484458209542224> can use this command!`
         }).catch(() => {});
@@ -31,7 +31,7 @@ module.exports = async (client, interaction) => {
           content: `You must be in a voice channel!`
         }).catch(() => {});
         }
-        if (SlashCommands.sameVoiceChannel && interaction.member.voice.channel !== interaction.guild.me.voice.channel) { 
+        if (SlashCommands.sameVoiceChannel && interaction.member.voice.channel !== interaction.guild.members.me.voice.channel) { 
            await interaction.editReply({
                     content: `You must be in the same channel as ${interaction.client.user}`
                 }).catch(() => {}); 

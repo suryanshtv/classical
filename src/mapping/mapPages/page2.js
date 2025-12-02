@@ -1,7 +1,7 @@
-const {registerFont, createCanvas} = require("canvas");
-const pms = require("pretty-ms");
+import { registerFont, createCanvas } from 'canvas';
+import pms from 'pretty-ms';
 
-module.exports = {
+export {
     async page2(queuedSongsMap, page, player) {
         let overlayCanvas;
         if (page === '2')

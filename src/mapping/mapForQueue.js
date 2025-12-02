@@ -2,13 +2,10 @@
  * mapping of songs per queue as an array for canvas integration
  */
 
-const { registerFont, createCanvas, loadImage } = require("canvas");
-const pms = require("pretty-ms");
+import { registerFont, createCanvas, loadImage } from "canvas";
+import pms from "pretty-ms";
 
-module.exports = {
-    async mapForQueue(queuedSongMap, queueLength, page) {
+export async function mapForQueue(queuedSongMap, queueLength, page) {
 
-
-    }
 
 }

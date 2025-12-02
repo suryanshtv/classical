@@ -1,14 +1,14 @@
-const { Client, CommandInteraction, MessageEmbed, MessageButton, MessageActionRow, ButtonInteraction } = require("discord.js");
-const load = require("lodash");
-const pms = require("pretty-ms");
+import { Client, CommandInteraction, EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ApplicationCommandOptionType } from "discord.js";
+import load from "lodash";
+import pms from "pretty-ms";
 
-module.exports = {
+export default {
     name: "queue",
     description: "Displays the current queue.",
     options: [
         {
             name: "page",
-            type: "NUMBER",
+            type: ApplicationCommandOptionType.Number,
             required: false,
             description: `The page to display.`
         }
@@ -34,7 +34,7 @@ module.exports = {
         
         if(!player.queue.size || player.queue.size === 0) {
 
-            const embed = new MessageEmbed().setColor(client.embedColor).setDescription(`Now playing [${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]`);
+            const embed = new EmbedBuilder().setColor(client.embedColor).setDescription(`Now playing [${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]`);
 
             await interaction.editReply({
                 embeds: [embed]
@@ -52,29 +52,29 @@ module.exports = {
 
             if(player.queue.size < 10 || player.queue.totalSize < 10) {
 
-                const embed2 = new MessageEmbed().setTitle(`${interaction.guild.name} Server Queue`).setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter(`Page ${page + 1}/${pages.length}`, interaction.user.displayAvatarURL({ dynamic: true })).setThumbnail(player.queue.current.thumbnail).setTimestamp()
+                const embed2 = new EmbedBuilder().setTitle(`${interaction.guild.name} Server Queue`).setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter({ text: `Page ${page + 1}/${pages.length}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) }).setThumbnail(player.queue.current.thumbnail).setTimestamp()
 
                 await interaction.editReply({
                     embeds: [embed2]
                 }).catch(() => {});
             } else {
-                const embed3 = new MessageEmbed().setTitle(`${interaction.guild.name} Server Queue`).setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter(`Page ${page + 1}/${pages.length}`, interaction.user.displayAvatarURL({ dynamic: true })).setThumbnail(player.queue.current.thumbnail).setTimestamp()
+                const embed3 = new EmbedBuilder().setTitle(`${interaction.guild.name} Server Queue`).setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter({ text: `Page ${page + 1}/${pages.length}`, iconURL: interaction.user.displayAvatarURL({ dynamic: true }) }).setThumbnail(player.queue.current.thumbnail).setTimestamp()
 
-                const but1 = new MessageButton().setCustomId("queue_cmd_but_1_app").setEmoji("⏭️").setStyle("PRIMARY")
+                const but1 = new ButtonBuilder().setCustomId("queue_cmd_but_1_app").setEmoji("⏭️").setStyle(ButtonStyle.Primary)
 
-                const dedbut1 = new MessageButton().setDisabled(true).setCustomId("queue_cmd_ded_but_1_app").setEmoji("⏭️").setStyle("SECONDARY")
+                const dedbut1 = new ButtonBuilder().setDisabled(true).setCustomId("queue_cmd_ded_but_1_app").setEmoji("⏭️").setStyle(ButtonStyle.Secondary)
 
-                const but2 = new MessageButton().setCustomId("queue_cmd_but_2_app").setEmoji("⏮️").setStyle("PRIMARY")
+                const but2 = new ButtonBuilder().setCustomId("queue_cmd_but_2_app").setEmoji("⏮️").setStyle(ButtonStyle.Primary)
 
-                const dedbut2 = new MessageButton().setDisabled(true).setCustomId("queue_cmd_ded_but_2_app").setEmoji("⏮️").setStyle("SECONDARY")
+                const dedbut2 = new ButtonBuilder().setDisabled(true).setCustomId("queue_cmd_ded_but_2_app").setEmoji("⏮️").setStyle(ButtonStyle.Secondary)
 
-                const but3 = new MessageButton().setCustomId("queue_cmd_but_3_app").setEmoji("⏹️").setStyle("DANGER")
+                const but3 = new ButtonBuilder().setCustomId("queue_cmd_but_3_app").setEmoji("⏹️").setStyle(ButtonStyle.Danger)
 
-                const dedbut3 = new MessageButton().setDisabled(true).setCustomId("queue_cmd_ded_but_3_app").setEmoji("⏹️").setStyle("SECONDARY")
+                const dedbut3 = new ButtonBuilder().setDisabled(true).setCustomId("queue_cmd_ded_but_3_app").setEmoji("⏹️").setStyle(ButtonStyle.Secondary)
 
                 await interaction.editReply({
                     embeds: [embed3],
-                    components: [new MessageActionRow().addComponents([
+                    components: [new ActionRowBuilder().addComponents([
                         but2, but3, but1
                     ])]
                 }).catch(() => {});
@@ -96,11 +96,11 @@ module.exports = {
                         await button.deferUpdate().catch(() => {});
                         page = page + 1 < pages.length ? ++page : 0;
 
-                        const embed4 = new MessageEmbed().setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter(`Page ${page + 1}/${pages.length}`, button.user.displayAvatarURL({ dynamic: true })).setThumbnail(player.queue.current.thumbnail).setTimestamp()
+                        const embed4 = new EmbedBuilder().setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter({ text: `Page ${page + 1}/${pages.length}`, iconURL: button.user.displayAvatarURL({ dynamic: true }) }).setThumbnail(player.queue.current.thumbnail).setTimestamp()
 
                         await interaction.editReply({
                             embeds: [embed4],
-                            components: [new MessageActionRow().addComponents([
+                            components: [new ActionRowBuilder().addComponents([
                                 but2, but3, but1
                             ])]
                         }).catch(() => {});
@@ -110,11 +110,11 @@ module.exports = {
                         await button.deferUpdate().catch(() => {});
                         page = page > 0 ? --page : pages.length - 1;
 
-                        const embed5 = new MessageEmbed().setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter(`Page ${page + 1}/${pages.length}`, button.user.displayAvatarURL({ dynamic: true })).setThumbnail(player.queue.current.thumbnail).setTimestamp()
+                        const embed5 = new EmbedBuilder().setColor(client.embedColor).setDescription(`**Now playing**\n[${player.queue.current.title}](${player.queue.current.uri}) • \`[ ${pms(player.position)} / ${pms(player.queue.current.duration)} ]\` • [${player.queue.current.requester}]\n\n**Queued Songs**\n${pages[page]}`).setFooter({ text: `Page ${page + 1}/${pages.length}`, iconURL: button.user.displayAvatarURL({ dynamic: true }) }).setThumbnail(player.queue.current.thumbnail).setTimestamp()
 
                         await interaction.editReply({
                             embeds: [embed5],
-                            components: [new MessageActionRow().addComponents([
+                            components: [new ActionRowBuilder().addComponents([
                                 but2, but3, but1
                             ])]
                         }).catch(() => {});
@@ -130,7 +130,7 @@ module.exports = {
                 collector.on("end", async () => {
                     await interaction.editReply({
                         embeds: [embed3],
-                        components: [new MessageActionRow().addComponents([
+                        components: [new ActionRowBuilder().addComponents([
                             dedbut2, dedbut3, dedbut1
                         ])]
                     }).catch(() => {});

@@ -1,6 +1,6 @@
-const { MessageEmbed, CommandInteraction, Client } = require("discord.js")
+import { EmbedBuilder, CommandInteraction, Client } from "discord.js"
 
-module.exports = {
+export default {
     name: "clearqueue",
     description: "Clear the present queue of Classical",
 	
@@ -14,13 +14,13 @@ module.exports = {
         await interaction.deferReply({
           ephemeral: false
         });
-        if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
-        if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.`)] });
+        if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
+        if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.`)] });
 
         const player = interaction.client.manager.get(interaction.guildId);              
        if (!player.queue.current) {
-            let thing = new MessageEmbed()
-                .setColor("RED")
+            let thing = new EmbedBuilder()
+                .setColor("Red")
                 .setDescription("The queue is empty so nothing is playing.");
              return interaction.editReply({embeds: [thing]});
         }
@@ -29,7 +29,7 @@ module.exports = {
 
 		  const emojieject = client.emoji.remove;
 
-		  let thing = new MessageEmbed()
+		  let thing = new EmbedBuilder()
 	   		.setColor(client.embedColor)
   			.setTimestamp()
 		  	.setDescription(`${emojieject} All songs have been removed from the current queue.`)

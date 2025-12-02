@@ -1,4 +1,4 @@
-module.exports = async (client, node) => {
+export default async (client, node) => {
 
 	client.logger.log(`Node "${node.options.identifier}" created.`, "log");
 

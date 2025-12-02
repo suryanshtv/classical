@@ -1,6 +1,6 @@
-const { prefix } = require("../../config/config");
+import { ActivityType } from "discord.js";
 
-module.exports = async (client) => {
+export default async (client) => {
     client.manager.init(client.user.id);
     client.logger.log(`${client.user.username} online!`, "ready");
     client.logger.log(`Ready on ${client.guilds.cache.size} servers, for a total of ${client.users.cache.size} users`, "ready");
@@ -9,7 +9,7 @@ module.exports = async (client) => {
     let statuses = ["/help"];
     setInterval(function() {
   		let status = statuses[Math.floor(Math.random()*statuses.length)];
-  		client.user.setActivity(status, {type: "LISTENING"});
+  		client.user.setActivity(status, {type: ActivityType.Listening});
   	}, 10000)
 
 }

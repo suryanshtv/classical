@@ -1,11 +1,11 @@
 
-const { MessageEmbed, version, CommandInteraction, Client } = require("discord.js");
-const moment = require("moment");
-require("moment-duration-format");
-const os = require('os')
-const si = require('systeminformation');
+import { EmbedBuilder, version, CommandInteraction, Client } from "discord.js";
+import moment from "moment";
+import 'moment-duration-format';
+import os from 'os'
+import si from 'systeminformation';
 
-module.exports = {
+export default {
     name: "status",
     description: "status?",
     run: async (client, interaction) => {
@@ -24,21 +24,22 @@ client.guilds.cache.forEach((guild) => {
     mcount += guild.memberCount 
 
 })
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
             .setColor(interaction.client.embedColor)
             .setThumbnail(interaction.client.user.displayAvatarURL())
             .setColor("#F6C6EA")
             .setDescription(`Technical nerds`)
-            .addField(`Discord.js version`, `\`${version}\``, true)
-            .addField(`Node.js version`, `\`${process.version}\``, true)
-            .addField(`Uptime`, `\`${duration1}\``, true)
-            .addField(`Servers`, `\`${scount}\``, true)
-            .addField(`Channels`, `\`${ccount}\``, true)
-            .addField(`Users`, `\`${mcount}\``, true)
-            .addField(`RAM`, `\`${Math.round(os.totalmem() / 1024 / 1024)} MB\``, true)
-            .addField(`Heap Usage`, `\`${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)} MB\``, true)
-            .addField(`Total Heap`, `\`${Math.round(process.memoryUsage().heapTotal / 1024 / 1024)} MB\``, true)
+            .addFields(
+                { name: `Discord.js version`, value: `\`${version}\``, inline: true },
+                { name: `Runtime`, value: `\`Bun ${typeof Bun !== 'undefined' ? Bun.version : process.version}\``, inline: true },
+                { name: `Uptime`, value: `\`${duration1}\``, inline: true },
+                { name: `Servers`, value: `\`${scount}\``, inline: true },
+                { name: `Channels`, value: `\`${ccount}\``, inline: true },
+                { name: `Users`, value: `\`${mcount}\``, inline: true },
+                { name: `RAM`, value: `\`${Math.round(os.totalmem() / 1024 / 1024)} MB\``, inline: true },
+                { name: `Heap Usage`, value: `\`${Math.round(process.memoryUsage().heapUsed / 1024 / 1024)} MB\``, inline: true },
+                { name: `Total Heap`, value: `\`${Math.round(process.memoryUsage().heapTotal / 1024 / 1024)} MB\``, inline: true }
+            )
         await interaction.followUp({embeds: [embed]});
     }
 }
-

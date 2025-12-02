@@ -1,6 +1,6 @@
-const { CommandInteraction, Client, MessageEmbed } = require("discord.js");
+import { CommandInteraction, Client, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
-module.exports = {
+export default {
     name: "skipto",
     description: "Forward song",
     options: [
@@ -8,7 +8,7 @@ module.exports = {
         name: "number",
         description: "select a song number",
         required: true,
-        type: "NUMBER"
+        type: ApplicationCommandOptionType.Number
 		}
 	],
 
@@ -22,7 +22,7 @@ module.exports = {
           ephemeral: false
         });
         if (!interaction.member.voice.channel) return interaction.editReply({ content: "You must be in a voice channel to use this command." });
-        if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.` });
+        if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.` });
 
         const args = interaction.options.getNumber("number");
     	const player = interaction.client.manager.get(interaction.guildId);

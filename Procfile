@@ -1,1 +1,1 @@
-worker: node app.js
+worker: bun run app.js

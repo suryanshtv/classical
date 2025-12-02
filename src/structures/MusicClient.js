@@ -1,21 +1,27 @@
 /**
  * Importing modules
  */
-const { Client, Intents, Collection, MessageEmbed, MessageButton, MessageSelectMenu } = require("discord.js");
-const { LavasfyClient } = require("lavasfy");
-const erela  = require("erela.js");
-const { readdirSync } = require("fs");
-const { path } = require("path");
-const deezer = require("erela.js-deezer");
-const apple = require("erela.js-apple");
-const facebook = require("erela.js-facebook");
-const mongoose = require('mongoose');
+import { Client, GatewayIntentBits, Collection } from "discord.js";
+import { LavasfyClient } from "lavasfy";
+import erela from "erela.js";
+import { readdirSync } from "fs";
+import deezer from "erela.js-deezer";
+import apple from "erela.js-apple";
+import facebook from "erela.js-facebook";
+import mongoose from 'mongoose';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
 
 /**
  * Importing custom modules
  */
-require('./BasePlayer')
+import './BasePlayer.js';
+import config from "../config/config.js";
+import Logger from "../utils/logger.js";
+import emoji from "../utils/emoji.json" with { type: "json" };
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 /**
  * Class constructor
@@ -25,35 +31,33 @@ class musicClient extends Client {
         super({
             shards: "auto",
             allowedMentions: {
-                everyone: false
+                parse: [],
+                repliedUser: false
             },
             intents: [
-                Intents.FLAGS.GUILDS,
-                Intents.FLAGS.GUILD_MESSAGES,
-                Intents.FLAGS.GUILD_VOICE_STATES
+                GatewayIntentBits.Guilds,
+                GatewayIntentBits.GuildMessages,
+                GatewayIntentBits.GuildVoiceStates,
+                GatewayIntentBits.MessageContent
             ]
         });
 
         this.commands = new Collection();
         this.slashCommands = new Collection();
-        this.config = require("../config/config");
+        this.config = config;
         this.owner = this.config.ownerID;
         this.prefix = this.config.prefix;
         this.version = this.config.version;
         this.embedColor = this.config.embedColor;
         this.aliases = new Collection();
-        this.logger = require("../utils/logger.js");
-        this.emoji = require("../utils/emoji.json");
+        this.logger = Logger;
+        this.emoji = emoji;
         if (!this.token) this.token = this.config.token;
 
         /**
          * Setting up the database
          */
-        const dbOptions = {
-            useNewUrlParser: true,
-            useUnifiedTopology: true
-        };
-        mongoose.connect(this.config.db, dbOptions);
+        mongoose.connect(this.config.db);
         mongoose.Promise = global.Promise;
         mongoose.connection.on('connected', () => {
             console.log(`Connected to the database.`);
@@ -116,59 +120,81 @@ class musicClient extends Client {
             },
         })
 
+        this._loadEvents();
+        this._loadCommands();
+    }
+
+    async _loadEvents() {
+        const client = this;
         /*
          * Client Events
          */
-        readdirSync("./src/events/Client/").forEach(file => {
+        const clientEvents = readdirSync("./src/events/Client/");
+        for (const file of clientEvents) {
             const eventName = file.split(".")[0];
-            const event = require(`../events/Client/${file}`);
+            const event = (await import(`../events/Client/${file}`)).default;
             this.on(eventName, event.bind(null, this));
-        });
+        }
         /*
          * erela Events
          */
-        readdirSync("./src/events/erela-lava/").forEach(file => {
+        const erelaEvents = readdirSync("./src/events/erela-lava/");
+        for (const file of erelaEvents) {
             const eventName = file.split(".")[0];
-            const event = require(`../events/erela-lava/${file}`);
+            const event = (await import(`../events/erela-lava/${file}`)).default;
             client.manager.on(eventName, event.bind(null, client));
-        });
+        }
+    }
+
+    async _loadCommands() {
         /*
          * Command Events
          */
-        readdirSync("./src/commands/").forEach(dir => {
+        const commandDirs = readdirSync("./src/commands/");
+        for (const dir of commandDirs) {
             const commandFiles = readdirSync(`./src/commands/${dir}/`).filter(f => f.endsWith('.js'));
             for (const file of commandFiles) {
-                const command = require(`../commands/${dir}/${file}`);
+                const module = await import(`../commands/${dir}/${file}`);
+                const command = module.default;
                 this.logger.log(`Loading ${command.category} commands ${command.name}`, "cmd");
                 this.commands.set(command.name, command);
             }
-        });
+        }
         /*
          * Slash Command Events
          */
         const data = [];
 
-        readdirSync("./src/slashcommands/").forEach((dir) => {
-            const slashCommandFile = readdirSync(`./src/slashcommands/${dir}/`).filter((files) => files.endsWith(".js"));
+        const slashDirs = readdirSync("./src/slashcommands/");
+        for (const dir of slashDirs) {
+            const slashCommandFiles = readdirSync(`./src/slashcommands/${dir}/`).filter((files) => files.endsWith(".js"));
 
-            for (const file of slashCommandFile) {
-                const slashCommand = require(`../slashcommands/${dir}/${file}`);
+            for (const file of slashCommandFiles) {
+                const module = await import(`../slashcommands/${dir}/${file}`);
+                const slashCommand = module.default;
 
-                if(!slashCommand.name) return console.error(`slashCommandNameError: ${slashCommand.split(".")[0]} application command name is required.`);
+                if(!slashCommand.name) {
+                    console.error(`slashCommandNameError: ${file.split(".")[0]} application command name is required.`);
+                    continue;
+                }
 
-                if(!slashCommand.description) return console.error(`slashCommandDescriptionError: ${slashCommand.split(".")[0]} application command description is required.`);
+                if(!slashCommand.description) {
+                    console.error(`slashCommandDescriptionError: ${file.split(".")[0]} application command description is required.`);
+                    continue;
+                }
 
                 this.slashCommands.set(slashCommand.name, slashCommand);
                 this.logger.log(`Client SlashCommands Command (/) Loaded: ${slashCommand.name}`, "cmd");
                 data.push(slashCommand);
             }
-        });
+        }
         this.on("ready", async () => {
             await this.application.commands.set(data).then(() => this.logger.log(`Client Application (/) Registered.`, "cmd")).catch((e) => console.log(e));
         });
     }
+
     connect() {
         return super.login(this.token);
     };
 }
-module.exports = musicClient;
+export default musicClient;

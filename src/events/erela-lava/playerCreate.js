@@ -1,4 +1,4 @@
-module.exports = async (client, player) => {
+export default async (client, player) => {
 	const eqDefault  = [
         { band: 0, gain: 0.0025 },
         { band: 1, gain: 0.0025 },

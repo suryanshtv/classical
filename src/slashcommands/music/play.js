@@ -1,10 +1,10 @@
-const { CommandInteraction, Client, MessageEmbed, MessageAttachment, MessageButton, MessageActionRow} = require("discord.js");
-const { TrackUtils} = require("erela.js");
-//const { convertTime } = require('../../utils/conversion');
-const ytSr = require("youtube-sr").default;
-const { spotifyPlaylist, spotifyTrack, youtubePlaylist, youtubeTrack } = require("../../mapping/playerCanvas");
+import { CommandInteraction, Client, EmbedBuilder, AttachmentBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ApplicationCommandOptionType } from "discord.js";
+import { TrackUtils } from "erela.js";
+//import { convertTime } from '../../utils/conversion.js';
+import ytSr from "youtube-sr";
+import { spotifyPlaylist, spotifyTrack, youtubePlaylist, youtubeTrack } from "../../mapping/playerCanvas.js";
 
-module.exports = {
+export default {
   name: "play",
   description: "To play some song.",
   options: [
@@ -12,7 +12,7 @@ module.exports = {
       name: "input",
       description: "The search input (name/url)",
       required: true,
-      type: "STRING"
+      type: ApplicationCommandOptionType.String
 		}
 	],
 
@@ -26,7 +26,7 @@ module.exports = {
             ephemeral: false
         });
       if (!interaction.member.voice.channel) return interaction.editReply({ content: "You must be in a voice channel to use this command." });
-      if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.` });
+      if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.` });
 
       const emojiplaylist = client.emoji.playlist;
       let SearchString = interaction.options.getString("input");
@@ -57,11 +57,11 @@ module.exports = {
                       if (!player.playing && !player.paused && player.queue.totalSize === Searched.tracks.length)
                           await player.play();
                       //message button component
-                      const linkButton = new MessageButton()
+                      const linkButton = new ButtonBuilder()
                       .setLabel('Playlist Link')
                       .setURL(SearchString)
-                      .setStyle('LINK')
-                  const row = new MessageActionRow().addComponents(linkButton);
+                      .setStyle(ButtonStyle.Link)
+                  const row = new ActionRowBuilder().addComponents(linkButton);
                   //message implementation
                   return await interaction.editReply({content: `<:added:869842377202864128> Added Playlist: **${Searched.playlistInfo.name}**\n<:info:851700291716120587> No. of Tracks: ${Searched.tracks.length}\n<:classically:923079588207271957> Requested by ${interaction.user.username}`, components: [row]});
                       //only song
@@ -69,11 +69,11 @@ module.exports = {
                       player.queue.add(TrackUtils.build(Searched.tracks[0], interaction.user));
                       if (!player.playing && !player.paused && !player.queue.size)
                           await player.play();
-                          const linkButton = new MessageButton()
+                          const linkButton = new ButtonBuilder()
                           .setLabel('Track Link')
                           .setURL(SearchString)
-                          .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       //message implementation
                       return await interaction.editReply({content: `<:added:869842377202864128> Added Track: **${Searched.tracks[0].info.title}**\n<:classically:923079588207271957> Requested by ${interaction.user.username}`, components: [row]});
                       //no results
@@ -95,22 +95,22 @@ module.exports = {
                           player.queue.totalSize === Searched.tracks.length)
                           await player.play();
                       //message components
-                      const linkButton = new MessageButton()
+                      const linkButton = new ButtonBuilder()
                       .setLabel('Playlist Link')
                       .setURL(SearchString)
-                      .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                      .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       //message implementation
                       return await interaction.editReply({content: `<:added:869842377202864128> Added Playlist: **${Searched.playlistInfo.name}**\n<:info:851700291716120587> No. of Tracks: ${Searched.tracks.length}\n<:classytube:923085509016829982> Requested by ${interaction.user.username}`, components: [row]});
                   } else {
                       player.queue.add(Searched.tracks[0], interaction.user);
                       if (!player.playing && !player.paused && !player.queue.size)
                           await player.play();
-                      const linkButton = new MessageButton()
+                      const linkButton = new ButtonBuilder()
                           .setLabel('Track Link')
                           .setURL(Searched.tracks[0].uri)
-                          .setStyle('LINK')
-                          const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                          const row = new ActionRowBuilder().addComponents(linkButton);
                       return await interaction.editReply({content: `<:added:869842377202864128> Added Track: **${Searched.tracks[0].title}**\n<:classytube:923085509016829982> Requested by ${interaction.user.username}`, components: [row]});
                   }
               }
@@ -133,12 +133,12 @@ module.exports = {
                           await player.play();
                       //image manipulation for spotify playlist.
                       //let spotifyPlaylistImage;
-                      //await spotifyPlaylist(SearchString, interaction.user).then((canvas) => spotifyPlaylistImage = new MessageAttachment(canvas.toBuffer(), 'spotifyPlaylist.png'));
-                      const linkButton = new MessageButton()
+                      //await spotifyPlaylist(SearchString, interaction.user).then((canvas) => spotifyPlaylistImage = new AttachmentBuilder(canvas.toBuffer(), 'spotifyPlaylist.png'));
+                      const linkButton = new ButtonBuilder()
                           .setLabel('Playlist Link')
                           .setURL(SearchString)
-                          .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       //return await interaction.editReply({files: [spotifyPlaylistImage], components: [row]});
                       return await interaction.editReply({content: `<:added:869842377202864128> Added Playlist: **${Searched.playlistInfo.name}**\n<:info:851700291716120587> No. of Tracks: ${Searched.tracks.length}\n<:classically:923079588207271957> Requested by ${interaction.user.username}\n||Search UI for spotifyPlaylist is still under development||`, components: [row]});
                   } else if((Searched.loadType.startsWith("TRACK"))) {
@@ -149,12 +149,12 @@ module.exports = {
                           await player.play();
                       //image manipulation for track.
                       let spotifyTrackImage;
-                      await spotifyTrack(Searched, interaction.user).then((canvas) => spotifyTrackImage = new MessageAttachment(canvas.toBuffer(), 'spotifyTrack.png'));
-                      const linkButton = new MessageButton()
+                      await spotifyTrack(Searched, interaction.user).then((canvas) => spotifyTrackImage = new AttachmentBuilder(canvas.toBuffer(), 'spotifyTrack.png'));
+                      const linkButton = new ButtonBuilder()
                           .setLabel('Track Link')
                           .setURL(SearchString)
-                          .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       return await interaction.editReply({files: [spotifyTrackImage], components: [row]});
                   }
 
@@ -173,12 +173,12 @@ module.exports = {
                           await player.play();
                       //image manipulation for youtube playlist.
                       let youtubePlaylistImage;
-                      await youtubePlaylist(Searched, interaction.user).then((canvas) => youtubePlaylistImage = new MessageAttachment(canvas.toBuffer(), 'youtubePlaylist.png'));
-                      const linkButton = new MessageButton()
+                      await youtubePlaylist(Searched, interaction.user).then((canvas) => youtubePlaylistImage = new AttachmentBuilder(canvas.toBuffer(), 'youtubePlaylist.png'));
+                      const linkButton = new ButtonBuilder()
                           .setLabel('Playlist Link')
                           .setURL(SearchString)
-                          .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       return await interaction.editReply({files: [youtubePlaylistImage], components: [row]});
                   } else if (Searched.loadType === "SEARCH_RESULT"){
                       //only track condition
@@ -202,12 +202,12 @@ module.exports = {
                           await player.play();
                       //image manipulation for track.
                       let youtubeTrackImage;
-                      await youtubeTrack(song, interaction.user).then((canvas) => youtubeTrackImage = new MessageAttachment(canvas.toBuffer(), 'youtubeTrack.png'));
-                      const linkButton = new MessageButton()
+                      await youtubeTrack(song, interaction.user).then((canvas) => youtubeTrackImage = new AttachmentBuilder(canvas.toBuffer(), 'youtubeTrack.png'));
+                      const linkButton = new ButtonBuilder()
                           .setLabel('Track Link')
                           .setURL(Searched.tracks[0].uri)
-                          .setStyle('LINK')
-                      const row = new MessageActionRow().addComponents(linkButton);
+                          .setStyle(ButtonStyle.Link)
+                      const row = new ActionRowBuilder().addComponents(linkButton);
                       return await interaction.editReply({files: [youtubeTrackImage], components: [row]});
                   }
               }
