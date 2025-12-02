@@ -1,6 +1,6 @@
-const { MessageEmbed, CommandInteraction, Client } = require("discord.js")
+import { EmbedBuilder, CommandInteraction, Client } from "discord.js"
 
-module.exports = {
+export default {
     name: "resume",
     description: "Resume currently playing music",
 	
@@ -14,8 +14,8 @@ module.exports = {
         await interaction.deferReply({
           ephemeral: false
         });
-        if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
-        if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.`)] });
+        if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
+        if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.`)] });
 
         const player = interaction.client.manager.get(interaction.guildId);              
         const song = player.queue.current;

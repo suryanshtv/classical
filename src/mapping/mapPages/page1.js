@@ -1,13 +1,13 @@
 /*
  * package loading
  */
-const { loadImage, registerFont, createCanvas } = require('canvas');
-const pms = require("pretty-ms");
+import { loadImage, registerFont, createCanvas } from 'canvas';
+import pms from 'pretty-ms';
 
 /*
  * queueMapping
  */
-module.exports = {
+export {
     async page1(queuedSongsMap, page) {
         let overlayCanvas;
         console.log("ooohoohoohho")

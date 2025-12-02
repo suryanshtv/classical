@@ -1,4 +1,4 @@
-module.exports = {
+export default {
     token: process.env.TOKEN || "",  // your bot token
     prefix: process.env.PREFIX || "--", // bot prefix
     ownerID: process.env.OWNERID || "", //your discord id

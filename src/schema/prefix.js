@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const productSchema = mongoose.Schema({
     _id: {type: mongoose.Schema.Types.ObjectId, required: true},
@@ -6,4 +6,4 @@ const productSchema = mongoose.Schema({
     prefix: {type:String, required:true, default: "-"}
 });
 
-module.exports = mongoose.model("prefix", productSchema);
+export default mongoose.model("prefix", productSchema);

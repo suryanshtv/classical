@@ -1,13 +1,6 @@
-const { MusicBot } = require("../../structures/MusicClient");
-const { VoiceState, MessageEmbed } = require("discord.js");
-/*
- *
- * @param {MusicBot} client
- * @param {VoiceState} oldState
- * @param {VoiceState} newState
- * @returns {Promise<void>}
- */
-module.exports = async (client, oldState, newState) => {
+import { EmbedBuilder } from "discord.js";
+
+export default async (client, oldState, newState) => {
   // get guild and player
   let guildId = newState.guild.id;
   const player = client.manager.get(guildId);
@@ -50,8 +43,8 @@ module.exports = async (client, oldState, newState) => {
   switch (stateChange.type) {
     case "JOIN":
       if (stateChange.members.size === 1 && player.paused) {
-        let emb = new MessageEmbed()
-          .setAuthor(`Resuming paused queue`)
+        let emb = new EmbedBuilder()
+          .setAuthor({ name: `Resuming paused queue` })
           .setColor(client.embedColor)
           .setDescription(
             `eto~ I am resuming the player, please dont leave me alone in VC.`
@@ -65,8 +58,8 @@ module.exports = async (client, oldState, newState) => {
       if (stateChange.members.size === 0 && !player.paused && player.playing) {
         await player.pause(true);
 
-        let emb = new MessageEmbed()
-          .setAuthor(`Paused!`)
+        let emb = new EmbedBuilder()
+          .setAuthor({ name: `Paused!` })
           .setColor(client.embedColor)
           .setDescription(`eto~ I am pausing the player, all left me alone in VC.`);
         await client.channels.cache.get(player.textChannel).send({embeds: [emb]});

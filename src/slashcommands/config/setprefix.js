@@ -1,7 +1,7 @@
-const { CommandInteraction, Client, MessageEmbed } = require("discord.js");
-const pre = require("../../schema/prefix.js");
-const mongoose = require('mongoose')
-module.exports = {
+import { CommandInteraction, Client, EmbedBuilder } from "discord.js";
+import pre from "../../schema/prefix.js";
+import mongoose from 'mongoose'
+export default {
     name: "setprefix",
     description: "Set Custom Prefix",
     options: [
@@ -9,7 +9,7 @@ module.exports = {
             name: "prefix",
             description: "Set a custom prefix for Classical",
             required: true,
-            type: "STRING"
+            type: ApplicationCommandOptionType.String
         }
     ],
 
@@ -19,25 +19,25 @@ module.exports = {
         });
         const args = interaction.options.getString("prefix");
 
-        if (!interaction.member.permissions.has('MANAGE_GUILD')) return await interaction.editReply({ ephemeral: true, embeds: [new MessageEmbed().setColor(client.embedColor).setDescription("You must have `Manage Guild` permission to use this command.")]
+        if (!interaction.member.permissions.has('MANAGE_GUILD')) return await interaction.editReply({ ephemeral: true, embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("You must have `Manage Guild` permission to use this command.")]
         }).catch(() => {});
 
         if (!args[0]) {
-            const embed = new MessageEmbed()
+            const embed = new EmbedBuilder()
                 .setDescription("Please prove a prefix you want to set")
                 .setColor(client.embedColor)
             return await interaction.editReply({ embeds: [embed] });
         }
 
         if (args[1]) {
-            const embed = new MessageEmbed()
+            const embed = new EmbedBuilder()
                 .setDescription("Prefix cannot be two arguments.")
                 .setColor(client.embedColor)
             return await interaction.editReply({ embeds: [embed] });
         }
 
         if (args[0].length > 3) {
-            const embed = new MessageEmbed()
+            const embed = new EmbedBuilder()
                 .setDescription("Prefix cannot be longer than 2 characters")
                 .setColor(client.embedColor)
             return await interaction.editReply({ embeds: [embed] });
@@ -48,7 +48,7 @@ module.exports = {
         let p;
         if (!res) p = "!"
         else p = res.prefix;
-        const noperms = new MessageEmbed()
+        const noperms = new EmbedBuilder()
             .setColor("#651FFF")
             .setDescription(`Prefix for this server is \`${p}\``)
         let newprefix = args();
@@ -60,7 +60,7 @@ module.exports = {
                     guildid: message.guild.id,
                     prefix: prefix
                 })
-                let send = new MessageEmbed()
+                let send = new EmbedBuilder()
                     .setDescription(`Changed prefix to \`${newprefix}\``)
                     .setTimestamp()
                     .setColor("#651FFF")

@@ -1,12 +1,12 @@
-const { MessageEmbed } = require("discord.js");
+import { EmbedBuilder } from "discord.js";
 
-module.exports = async (client, player, track, payload) => {
+export default async (client, player, track, payload) => {
 
     console.error(payload.error);
 
     const channel = client.channels.cache.get(player.textChannel);
-    const thing = new MessageEmbed()
-        .setColor("RED")
+    const thing = new EmbedBuilder()
+        .setColor("Red")
         .setDescription("❌ Error when loading song! Track is error");
     channel.send({embeds: [thing]});
     client.logger.log(`Error when loading song! Track is error in [${player.guild}]`, "error");

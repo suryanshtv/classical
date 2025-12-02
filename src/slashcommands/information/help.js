@@ -1,6 +1,6 @@
-const { MessageEmbed, CommandInteraction, Client } = require("discord.js");
+import { EmbedBuilder, CommandInteraction, Client } from "discord.js";
 
-module.exports = {
+export default {
     name: "help",
     description: "Return all commands, or one specific command",
     owner: false,
@@ -15,10 +15,10 @@ module.exports = {
         await interaction.deferReply({
           ephemeral: false
         });
-        const embed = new MessageEmbed()
+        const embed = new EmbedBuilder()
         .setColor('#E3BEC6')
-        .setAuthor(client.user.username , client.user.displayAvatarURL({ size: 1024, dynamic: true }))
-        .setDescription(`**Version:** \`v2022.2.1\` \nA cute little music bot for everyone with all music features you could expect of.`)
+        .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL({ size: 1024, dynamic: true }) })
+        .setDescription(`**Version:** \`v2024.1.0\` \nA cute little music bot for everyone with all music features you could expect of.`)
         .addFields(
           { name: '/help', value: 'Displays commands of Classy-chan.' },
           { name: '/play', value: 'Plays the given song/link.' },
@@ -30,7 +30,7 @@ module.exports = {
           { name: '/queue', value: 'Shows the queue list.' }
       )
         .setTimestamp()
-        .setFooter('made by suryansh#0001 with 💖️', interaction.member.user.displayAvatarURL({ dynamic: true }));
+        .setFooter({ text: 'made by suryansh#0001 with 💖️', iconURL: interaction.member.user.displayAvatarURL({ dynamic: true }) });
 
         await interaction.editReply({ embeds: [embed] });
      }

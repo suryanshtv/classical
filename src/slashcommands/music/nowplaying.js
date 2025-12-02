@@ -1,8 +1,8 @@
-const { MessageEmbed, CommandInteraction, Client } = require("discord.js")
-const { convertTime } = require('../../utils/conversion');
-const { progressbar } = require('../../utils/progressbar')
+import { EmbedBuilder, CommandInteraction, Client } from "discord.js"
+import { convertTime } from '../../utils/conversion.js';
+import { progressbar } from '../../utils/progressbar.js'
 
-module.exports = {
+export default {
     name: "nowplaying",
     description: "Show now playing song",
     /**
@@ -18,8 +18,8 @@ module.exports = {
          const player = interaction.client.manager.get(interaction.guildId);
 
         if (!player.queue.current) {
-            let thing = new MessageEmbed()
-                .setColor("RED")
+            let thing = new EmbedBuilder()
+                .setColor("Red")
                 .setDescription("There is no music playing.");
             return interaction.editReply({embeds: [thing]});
         }
@@ -29,11 +29,11 @@ module.exports = {
         var total = song.duration;
         var current = player.position;
 
-        let embed = new MessageEmbed()
-            .setDescription(`${emojimusic} **Now Playing**\n[${song.title}](${song.uri}) - \`[${convertTime(song.duration)}]\`- [${song.requester}] \n\n\`${progressbar(player)}\``)
+        let embed = new EmbedBuilder()
+            .setDescription(`${emojimusic} **Now Playing**\n[${song.title}](${song.uri}) - \`[${await convertTime(song.duration)}]\`- [${song.requester}] \n\n\`${progressbar(player)}\``)
             .setThumbnail(song.displayThumbnail("3"))
             .setColor(client.embedColor)
-            .addField("\u200b", `\`${convertTime(current)} / ${convertTime(total)}\``)
+            .addFields({ name: "\u200b", value: `\`${await convertTime(current)} / ${await convertTime(total)}\`` })
          return interaction.editReply({embeds: [embed]})
             
     }

@@ -1,3 +1,3 @@
-module.exports = (client, event, id) => {
+export default (client, event, id) => {
   client.logger.log(`Shard #${id} Disconnected`, "warn")
 }

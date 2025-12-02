@@ -1,6 +1,6 @@
-const { MessageEmbed, CommandInteraction, Client } = require("discord.js")
+import { EmbedBuilder, CommandInteraction, Client } from "discord.js"
 
-module.exports = {
+export default {
   name: "join",
   description: "Join voice channel",
   /**
@@ -13,14 +13,14 @@ module.exports = {
     await interaction.deferReply({
       ephemeral: false
     });
-    if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
-    if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new MessageEmbed().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.`)] });
+    if (!interaction.member.voice.channel) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("Connect to a VC first!")] });
+    if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription(`Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.`)] });
 
     const { channel } = interaction.member.voice;
 
     const emojiJoin = client.emoji.join;
 
-    if (!interaction.guild.me.voice.channel) {
+    if (!interaction.guild.members.me.voice.channel) {
 
       const player = client.manager.create({
         guild: interaction.guildId,
@@ -33,15 +33,15 @@ module.exports = {
 
       player.connect();
      
-      let thing = new MessageEmbed()
+      let thing = new EmbedBuilder()
         .setColor(client.embedColor)
         .setDescription(`${emojiJoin} **Join the voice channel**\nJoined <#${channel.id}> and bound to <#${interaction.channel.id}>`)
       return interaction.editReply({ embeds: [thing] });
 
-    } else if (interaction.guild.me.voice.channel !== channel) {
+    } else if (interaction.guild.members.me.voice.channel !== channel) {
 
-      let thing = new MessageEmbed()
-        .setColor("RED")
+      let thing = new EmbedBuilder()
+        .setColor("Red")
         .setDescription(`You must be in the same channel as ${interaction.client.user}`);
       return interaction.editReply({ embeds: [thing] });
     }

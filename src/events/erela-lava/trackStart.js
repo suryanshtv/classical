@@ -1,10 +1,10 @@
-const { MessageEmbed, MessageActionRow, MessageButton, MessageAttachment} = require("discord.js");
-const { convertTime } = require('../../utils/conversion');
-const {base} = require("../../mapping/playerCanvas");
-const ytSr = require("youtube-sr").default;
-const spotifyLink = require("spotify-url-info");
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } from "discord.js";
+import { convertTime } from '../../utils/conversion.js';
+import { base } from "../../mapping/playerCanvas.js";
+import ytSr from "youtube-sr";
+import { getPreview } from "spotify-url-info";
 
-module.exports = async (client, player, track, payload) => {
+export default async (client, player, track, payload) => {
 
    let baseImage;
    let title = `${track.title}`;
@@ -13,25 +13,25 @@ module.exports = async (client, player, track, payload) => {
    let link = track.uri;
    let thumbnail;
    if (link.includes('spotify')) {
-    const songInfo = await spotifyLink.getPreview(link);
+    const songInfo = await getPreview(link);
     thumbnail = songInfo.image;
   } if (link.includes('youtube')) {
     thumbnail = `https://img.youtube.com/vi/${track.identifier}/mqdefault.jpg`;
   }
 
-   await base(title, artist, durationMS, link, thumbnail).then((canvas)=> baseImage = new MessageAttachment(canvas.toBuffer(), "base.png"));
+   await base(title, artist, durationMS, link, thumbnail).then((canvas)=> baseImage = new AttachmentBuilder(canvas.toBuffer(), { name: "base.png" }));
 
-   const But1 = new MessageButton().setCustomId("skip").setEmoji("852479508408827915").setStyle("SECONDARY");
+   const But1 = new ButtonBuilder().setCustomId("skip").setEmoji("852479508408827915").setStyle(ButtonStyle.Secondary);
     
-   const But2 = new MessageButton().setCustomId("stop").setEmoji("852482042445037588").setStyle("SECONDARY");
+   const But2 = new ButtonBuilder().setCustomId("stop").setEmoji("852482042445037588").setStyle(ButtonStyle.Secondary);
 
-   const But3 = new MessageButton().setCustomId("pause").setEmoji("852646133100838913").setStyle("SECONDARY");
+   const But3 = new ButtonBuilder().setCustomId("pause").setEmoji("852646133100838913").setStyle(ButtonStyle.Secondary);
 
-   const But4 = new MessageButton().setCustomId("vdown").setEmoji("852484113356685322").setStyle("SECONDARY");
+   const But4 = new ButtonBuilder().setCustomId("vdown").setEmoji("852484113356685322").setStyle(ButtonStyle.Secondary);
     
-   const But5 = new MessageButton().setCustomId("vup").setEmoji("852484422367444992").setStyle("SECONDARY");
+   const But5 = new ButtonBuilder().setCustomId("vup").setEmoji("852484422367444992").setStyle(ButtonStyle.Secondary);
    
-   const row = new MessageActionRow().addComponents(But1, But2, But3, But4, But5);
+   const row = new ActionRowBuilder().addComponents(But1, But2, But3, But4, But5);
 
   let NowPlaying = await client.channels.cache
     .get(player.textChannel)
@@ -40,9 +40,9 @@ module.exports = async (client, player, track, payload) => {
   
   const collector = NowPlaying.createMessageComponentCollector({
     filter: (b) => {
-      if(b.guild.me.voice.channel && b.guild.me.voice.channelId === b.member.voice.channelId) return true;
+      if(b.guild.members.me.voice.channel && b.guild.members.me.voice.channelId === b.member.voice.channelId) return true;
       else {
-        b.reply({content: `You are not connected to ${b.guild.me.voice.channel} to use this buttons.`, ephemeral: true}); return false;
+        b.reply({content: `You are not connected to ${b.guild.members.me.voice.channel} to use this buttons.`, ephemeral: true}); return false;
         }
      },
      time: track.duration,

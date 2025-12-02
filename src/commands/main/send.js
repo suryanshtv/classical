@@ -1,5 +1,5 @@
-const { MessageEmbed } = require('discord.js');
-module.exports = {
+import { EmbedBuilder, ChannelType, PermissionFlagsBits } from 'discord.js';
+export default {
     name: "send",
     category: "main",
     aliases: ["broadcast"],
@@ -14,10 +14,10 @@ module.exports = {
     execute: async (message, args, client) => {
         client.guilds.cache.map((guild) => {
             const channel = guild.channels.cache.find(
-                (c) => c.type === "GUILD_TEXT" && c.permissionsFor(guild.me).has("SEND_MESSAGES")
+                (c) => c.type === ChannelType.GuildText && c.permissionsFor(guild.members.me).has(PermissionFlagsBits.SendMessages)
             );
-            embed = new MessageEmbed()
-                .setAuthor(`Classical Developer `,`https://cdn.discordapp.com/avatars/690484458209542224/a_3f3013859b6933144e1054dcbbec0a65.gif?size=2048`)
+            const embed = new EmbedBuilder()
+                .setAuthor({ name: `Classical Developer `, iconURL: `https://cdn.discordapp.com/avatars/690484458209542224/a_3f3013859b6933144e1054dcbbec0a65.gif?size=2048` })
                 .setTitle("Announcement for all servers!")
                 .setDescription(`Hi! I am Suryansh, developer of Classical 🤗. 
 This is the first time I am sending a broadcast to every server where my bot is invited, I hope everyone is doing fine and good.
@@ -28,7 +28,7 @@ MoreInfo: I know that Classical still has many bugs of disconnecting, playback i
 **To mention out bugs or to give feedback you can join my discord server from [here](https://discord.gg/e4cAQ4nRU4).**`)
                 .setColor("#eb8dd8")
                 .setTimestamp()
-                .setFooter(`⚠️ Reserved by the developers of Classical.`);
+                .setFooter({ text: `⚠️ Reserved by the developers of Classical.` });
             channel.send({embeds: [embed]});
         })
     }

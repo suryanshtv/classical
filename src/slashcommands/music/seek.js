@@ -1,8 +1,8 @@
-const { CommandInteraction, Client, MessageEmbed } = require("discord.js");
-const { convertTime } = require('../../utils/conversion')
-const ms = require('ms');
+import { CommandInteraction, Client, EmbedBuilder } from "discord.js";
+import { convertTime } from '../../utils/conversion.js'
+import ms from 'ms';
 
-module.exports = {
+export default {
     name: "seek",
     description: "Seek the currently playing song",
     options: [
@@ -10,7 +10,7 @@ module.exports = {
         name: "time",
         description: "<10s || 10m || 10h>",
         required: true,
-        type: "STRING"
+        type: ApplicationCommandOptionType.String
 		}
 	],
 
@@ -24,7 +24,7 @@ module.exports = {
           ephemeral: false
         });
         if (!interaction.member.voice.channel) return interaction.editReply({ content: "You must be in a voice channel to use this command." });
-        if (interaction.guild.me.voice.channel && interaction.guild.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.me.voice.channelId}> to use this command.` });
+        if (interaction.guild.members.me.voice.channel && interaction.guild.members.me.voice.channelId !== interaction.member.voice.channelId) return interaction.editReply({ content: `Please connect to <#${interaction.guild.members.me.voice.channelId}> to use this command.` });
 
         const args = interaction.options.getString("time");
     	const player = interaction.client.manager.get(interaction.guildId);
