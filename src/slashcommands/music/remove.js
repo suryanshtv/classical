@@ -1,4 +1,4 @@
-import { CommandInteraction, Client, EmbedBuilder } from "discord.js";
+import { CommandInteraction, Client, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 
 export default {
     name: "remove",

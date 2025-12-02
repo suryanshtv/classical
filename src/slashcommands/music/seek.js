@@ -1,4 +1,4 @@
-import { CommandInteraction, Client, EmbedBuilder } from "discord.js";
+import { CommandInteraction, Client, EmbedBuilder, ApplicationCommandOptionType } from "discord.js";
 import { convertTime } from '../../utils/conversion.js'
 import ms from 'ms';
 

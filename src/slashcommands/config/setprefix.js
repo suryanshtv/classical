@@ -1,4 +1,4 @@
-import { CommandInteraction, Client, EmbedBuilder } from "discord.js";
+import { CommandInteraction, Client, EmbedBuilder, ApplicationCommandOptionType, PermissionFlagsBits } from "discord.js";
 import pre from "../../schema/prefix.js";
 import mongoose from 'mongoose'
 export default {
@@ -19,7 +19,7 @@ export default {
         });
         const args = interaction.options.getString("prefix");
 
-        if (!interaction.member.permissions.has('MANAGE_GUILD')) return await interaction.editReply({ ephemeral: true, embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("You must have `Manage Guild` permission to use this command.")]
+        if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) return await interaction.editReply({ ephemeral: true, embeds: [new EmbedBuilder().setColor(client.embedColor).setDescription("You must have `Manage Guild` permission to use this command.")]
         }).catch(() => {});
 
         if (!args[0]) {

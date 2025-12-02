@@ -1,4 +1,4 @@
-import { Client, CommandInteraction, EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle } from "discord.js";
+import { Client, CommandInteraction, EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ApplicationCommandOptionType } from "discord.js";
 import load from "lodash";
 import pms from "pretty-ms";
 
